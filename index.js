@@ -160,4 +160,4 @@ mongoose
       console.log("Seed skipped");
     }
   })
-  .catch((err) => console.log("DB Error:", err));
+  .catch((err) => console.log("DB Error:", err));  
