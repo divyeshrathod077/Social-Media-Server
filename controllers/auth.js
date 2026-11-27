@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { isUserBlocked } from "../models/UserModeration.js";
 
 /* REGISTER USER */
 export const register = async (req, res) => {
@@ -58,6 +59,10 @@ export const login = async (req, res) => {
     if (!isMatch) {
       console.log("Password mismatch for user:", email);
       return res.status(400).json({ msg: "Invalid credentials." });
+    }
+
+    if (await isUserBlocked(user._id)) {
+      return res.status(403).json({ msg: "This account has been blocked by an admin." });
     }
 
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);

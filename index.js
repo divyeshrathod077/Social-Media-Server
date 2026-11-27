@@ -14,6 +14,8 @@ import chatRoutes from "./routes/message.js";
 import authRoutes from "./routes/auth.js";
 import userRoutes from "./routes/users.js";
 import postRoutes from "./routes/posts.js";
+import adminRoutes from "./routes/admin.js";
+import { ensureDefaultAdmin } from "./controllers/admin.js";
 
 import User from "./models/User.js";
 import Post from "./models/Post.js";
@@ -74,6 +76,7 @@ app.use("/auth", authRoutes);
 app.use("/users", userRoutes);
 app.use("/posts", postRoutes);
 app.use("/chat", chatRoutes);
+app.use("/admin", adminRoutes);
 
 /* =========================
    Server + Socket.IO
@@ -134,6 +137,8 @@ mongoose
   .connect(process.env.MONGODB_URL)
   .then(async () => {
     console.log(" MongoDB Connected");
+
+    await ensureDefaultAdmin();
 
     server.listen(PORT, "0.0.0.0", () => {
       console.log(` Server running on port ${PORT}`);

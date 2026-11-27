@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { isUserBlocked } from "../models/UserModeration.js";
 
 export const verifyToken = async (req, res, next) => {
   try {
@@ -13,6 +14,10 @@ export const verifyToken = async (req, res, next) => {
     }
 
     const verified = jwt.verify(token, process.env.JWT_SECRET);
+    if (await isUserBlocked(verified?.id)) {
+      return res.status(403).json({ msg: "This account has been blocked by an admin." });
+    }
+
     req.user = verified;
     next();
   } catch (err) {
